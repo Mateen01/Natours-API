@@ -1,12 +1,13 @@
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
-const app = require('./app');
 
 dotenv.config({ path: './config.env' });
 
+const app = require('./app');
+
 const DB = process.env.DB_CONNECTION_STRING.replace(
   '<DB_PASSWORD>',
-  process.env.DB_PASSWORD,
+  process.env.DATABASE_PASSWORD,
 );
 
 mongoose
@@ -14,10 +15,10 @@ mongoose
     useNewUrlParser: true,
     useCreateIndex: true,
     useFindAndModify: false,
-    useUnifiedTopology: true
+    useUnifiedTopology: true,
   })
-  .then(() => {
-    console.log('DB Connection Succesfull');
+  .then((con) => {
+    console.log(`Connected to database: ${con.connections[0].name}`);
   });
 
 const Port = process.env.PORT;

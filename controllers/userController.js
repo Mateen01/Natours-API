@@ -1,4 +1,3 @@
-
 exports.getAllUsers = (req, res) => {
   res.status(500).json({
     status: 'error',
@@ -31,4 +30,3 @@ exports.updateUser = (req, res) => {
     message: 'this route is not yet implemented',
   });
 };
-

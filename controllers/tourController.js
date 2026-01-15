@@ -30,6 +30,8 @@ const Tour = require('../models/tourModel');
 exports.getAllTours = async (req, res) => {
   try {
     const tours = await Tour.find();
+    console.log('Collection Name Mongoose is using:', Tour.collection.name);
+    console.log('Database Name Mongoose is using:', Tour.db.name);
 
     res.status(200).json({
       status: 'success',
@@ -83,14 +85,10 @@ exports.addNewTour = async (req, res) => {
 
 exports.updateTour = async (req, res) => {
   try {
-    const updatedTour = await Tour.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,        
-        runValidators: true, 
-      }
-    );
+    const updatedTour = await Tour.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
 
     if (!updatedTour) {
       return res.status(404).json({
@@ -113,9 +111,27 @@ exports.updateTour = async (req, res) => {
   }
 };
 
+exports.deleteTour = async (req, res) => {
+  try {
+    const deleteTour = await Tour.findByIdAndDelete(req.params.id);
 
-exports.deleteTour = (req, res) => {
-  const id = req.params.id * 1;
-  // const tour = tours.find((el) => el.id === id);
-  res.status(204).json({ status: 'success', data: null });
+    if (!deleteTour) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'No tour found with that ID',
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        tour: deleteTour,
+      },
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: 'Fail',
+      message: error.message,
+    });
+  }
 };

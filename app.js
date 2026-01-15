@@ -1,6 +1,6 @@
-
 const express = require('express');
 const morgan = require('morgan');
+
 const app = express();
 
 const tourRouter = require('./routes/tourRoutes');
@@ -10,9 +10,8 @@ app.use(express.json());
 
 // Middlewares
 
-if(process.env.NODE_ENV=== 'development')
-  {
-  app.use(morgan('dev'))
+if (process.env.NODE_ENV === 'development') {
+  app.use(morgan('dev'));
 }
 
 // app.use((req, res, next) => {
@@ -25,10 +24,8 @@ app.use((req, res, next) => {
   next();
 });
 
-
 app.use('/api/v1/tours', tourRouter);
-app.use('/api/v1/users',userRouter)
-
+app.use('/api/v1/users', userRouter);
 
 // Server
-module.exports = app
+module.exports = app;
