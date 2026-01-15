@@ -1,6 +1,6 @@
 // const fs = require('fs');
 const Tour = require('../models/tourModel');
-
+const APIFeatures = require('../utils/apiFeatures');
 // const tours = JSON.parse(
 //   fs.readFileSync(`${__dirname}/../dev-data/data/tours-simple.json`),
 // );
@@ -26,13 +26,34 @@ const Tour = require('../models/tourModel');
 //   next();
 //   // console.log(!req.body.name)
 // };
+exports.aliasTopCheap = async (req, res, next) => {
+  req.query.limit = '5';
+  req.query.sort = '-ratingsAverage,price';
+  req.query.fields = 'name,price,ratingsAverage';
+  next();
+};
 
 exports.getAllTours = async (req, res) => {
   try {
-    const tours = await Tour.find();
-    console.log('Collection Name Mongoose is using:', Tour.collection.name);
-    console.log('Database Name Mongoose is using:', Tour.db.name);
+    //BUILD QUERY
 
+    // 2) SORTING
+
+    // 3)FIELD LIMITING
+
+    // 4)PAGINATION
+
+    //EXECUTE QUERY
+
+    const features = new APIFeatures(Tour.find(), req.query)
+      .filter()
+      .sort()
+      .limitFields()
+      .paginate();
+
+    const tours = await features.query;
+
+    //SEND RESPONSE
     res.status(200).json({
       status: 'success',
       results: tours.length,
@@ -126,6 +147,49 @@ exports.deleteTour = async (req, res) => {
       status: 'success',
       data: {
         tour: deleteTour,
+      },
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: 'Fail',
+      message: error.message,
+    });
+  }
+};
+
+exports.getTourStats = async (req, res) => {
+  try {
+    //this array down denotes the stages step by step the document will be passed for changes
+    const stats = await Tour.aggregate([
+      {
+        $match: { ratingsAverage: { $gte: 4.5 } },
+      },
+      {
+        $group: {
+          // _id: null, //This is not the actual ID but the name of field on the basis of which you want to aggregate out
+          _id: '$difficulty',
+          numRatings: { $sum: '$ratingsQuantity' },
+          numTours: { $sum: 1 },
+          avgRating: { $avg: '$ratingsAverage' },
+          avgPrice: { $avg: '$price' },
+          minPrice: { $min: '$price' },
+          maxPrice: { $max: '$price' },
+        },
+      },
+      {
+        $sort: {
+          avgPrice: 1,
+        },
+      },
+      {
+        $match: { _id: { $ne: 'easy' } },
+      },
+      //
+    ]);
+    res.status(200).json({
+      status: 'success',
+      data: {
+        stats,
       },
     });
   } catch (error) {
